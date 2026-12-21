@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   indicatorDetails,
   performanceData,
@@ -10,6 +11,7 @@ import {
 } from './mel-data';
 
 export default function Page() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [indicatorSearch, setIndicatorSearch] = useState('');
@@ -130,6 +132,16 @@ export default function Page() {
               <p className="text-sm font-semibold text-slate-800">Mark Mbanda</p>
               <p className="text-xs text-slate-500">MEL Lead</p>
             </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch('/api/logout', { method: 'POST' });
+                router.replace('/login');
+              }}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            >
+              Sign out
+            </button>
           </div>
         </header>
 
