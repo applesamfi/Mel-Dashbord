@@ -1,69 +1,362 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import {
+  indicatorDetails,
+  performanceData,
+  recentActivities,
+  sectorData,
+  summaryMetrics,
+} from './mel-data';
+
+export default function Page() {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [indicatorSearch, setIndicatorSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [profileName, setProfileName] = useState('Mark Mbanda');
+  const [profileEmail, setProfileEmail] = useState('mark.mbanda@example.com');
+  const [compactView, setCompactView] = useState(false);
+
+  const reports = [
+    { id: 1, title: 'Q2 Regional Health Indicator Update', date: '2026-06-30', status: 'Completed' },
+    { id: 2, title: 'District North Field Survey Summary', date: '2026-07-12', status: 'In Review' },
+    { id: 3, title: 'Baseline WASH Assessment', date: '2026-07-18', status: 'Draft' },
+  ];
+
+  const filteredIndicators = indicatorDetails.filter((indicator) => {
+    const matchesSearch =
+      indicator.name.toLowerCase().includes(indicatorSearch.toLowerCase()) ||
+      indicator.id.toLowerCase().includes(indicatorSearch.toLowerCase());
+    const matchesStatus = statusFilter === 'All' || indicator.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex min-h-screen bg-slate-50 font-sans">
+      <aside className="hidden w-64 flex-col bg-slate-900 text-slate-300 md:flex">
+        <div className="flex items-center space-x-3 border-b border-slate-800 p-6">
+          <div className="rounded-xl bg-blue-600 p-2 text-xl font-bold text-white">MEL</div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-white">MEL Dashboard</h1>
+            <p className="text-xs text-slate-400">Monitoring &amp; Evaluation</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+        <nav className="flex-1 space-y-1 px-4 py-6">
+          {['Overview', 'Indicators', 'Reports', 'Analytics', 'Settings'].map((item) => {
+            const tab = item.toLowerCase();
+            return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`flex rounded-xl px-4 py-3 font-medium transition-colors ${
+                activeTab === tab
+                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                  : 'hover:bg-slate-800'
+              }`}
+            >
+              {item}
+            </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-8">
+          <div className="w-96 max-w-full">
+            <input
+              type="text"
+              placeholder="Search indicators, reports, beneficiaries..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              className="w-full rounded-xl border-none bg-slate-100 px-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </div>
+          <div className="ml-4 flex items-center space-x-3 border-l border-slate-200 pl-4">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 font-bold text-white">
+              MM
+            </div>
+            <div className="hidden sm:block">
+              <p className="text-sm font-semibold text-slate-800">Mark Mbanda</p>
+              <p className="text-xs text-slate-500">MEL Lead</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 space-y-8 overflow-y-auto bg-slate-50 p-8">
+          {activeTab === 'overview' && (
+            <>
+              <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-white shadow-xl">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold">Welcome back, Mark 👋</h2>
+              <p className="max-w-xl text-sm leading-relaxed text-blue-100">
+                Here is your real-time Monitoring, Evaluation, and Learning (MEL) performance overview for Q4.
+              </p>
+            </div>
+            <button className="hidden rounded-xl bg-white px-6 py-3 font-semibold text-blue-600 shadow-lg hover:bg-blue-50 lg:block">
+              Export Report
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {summaryMetrics.map((metric) => (
+              <div
+                key={metric.title}
+                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{metric.title}</p>
+                  <p className="mt-1 text-2xl font-bold text-slate-800">{metric.value}</p>
+                  <p className={`mt-1 text-xs font-medium ${metric.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {metric.change} vs last month
+                  </p>
+                </div>
+                <div className={`h-12 w-12 rounded-2xl ${metric.color}`} aria-hidden="true" />
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+              <div>
+                <h3 className="text-lg font-bold text-slate-800">Target vs Actual Performance</h3>
+                <p className="text-xs text-slate-500">Monthly progression across active project indicators</p>
+              </div>
+              <div className="space-y-4">
+                {performanceData.map((item) => (
+                  <div key={item.month} className="grid grid-cols-[40px_1fr] items-center gap-3">
+                    <span className="text-xs font-medium text-slate-500">{item.month}</span>
+                    <div className="space-y-1">
+                      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-slate-300" style={{ width: `${item.target / 70}%` }} />
+                      </div>
+                      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-blue-500" style={{ width: `${item.actual / 70}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div>
+                <h3 className="text-lg font-bold text-slate-800">Sector Allocation</h3>
+                <p className="text-xs text-slate-500">Beneficiary distribution by sector</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {sectorData.map((sector) => (
+                  <div key={sector.name} className="rounded-xl border border-slate-100 p-3">
+                    <div className="mb-2 h-2 rounded-full" style={{ backgroundColor: sector.color }} />
+                    <p className="text-xs font-semibold text-slate-700">{sector.name}</p>
+                    <p className="text-sm font-bold text-slate-900">{sector.value}%</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div>
+              <h3 className="text-lg font-bold text-slate-800">Recent MEL Activities &amp; Updates</h3>
+              <p className="text-xs text-slate-500">Track latest reports, synchronizations, and review alerts</p>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {recentActivities.map((item) => (
+                <div key={item.id} className="flex items-center justify-between px-4 py-4">
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-800">{item.title}</h4>
+                    <p className="text-xs text-slate-400">Type: {item.type} • {item.time}</p>
+                  </div>
+                  <span className={`text-xs font-semibold ${item.statusColor}`}>{item.status}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+            </>
+          )}
+
+          {activeTab === 'indicators' && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">Indicators</h2>
+                <p className="text-xs text-slate-500">Current indicator performance</p>
+              </div>
+              <div className="flex flex-col gap-3 rounded-xl bg-slate-50 p-4 sm:flex-row">
+                <label className="flex-1">
+                  <span className="sr-only">Search indicators</span>
+                  <input
+                    type="search"
+                    value={indicatorSearch}
+                    onChange={(event) => setIndicatorSearch(event.target.value)}
+                    placeholder="Search indicator name or ID..."
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </label>
+                <label>
+                  <span className="sr-only">Filter by status</span>
+                  <select
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value)}
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-auto"
+                  >
+                    <option>All</option>
+                    <option>On Track</option>
+                    <option>Needs Attention</option>
+                  </select>
+                </label>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {filteredIndicators.map((indicator) => (
+                  <div key={indicator.id} className="grid gap-2 py-4 sm:grid-cols-5 sm:items-center">
+                    <p className="text-xs font-semibold text-slate-500">{indicator.id}</p>
+                    <p className="font-semibold text-slate-800 sm:col-span-2">{indicator.name}</p>
+                    <p className="text-sm text-slate-600">Current: {indicator.current}</p>
+                    <p className="text-sm font-semibold text-slate-700">{indicator.status}</p>
+                  </div>
+                ))}
+                {filteredIndicators.length === 0 && (
+                  <p className="py-8 text-center text-sm text-slate-500">
+                    No indicators match your search and filter.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'reports' && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">Reports</h2>
+                <p className="mt-1 text-sm text-slate-500">Submitted reports and review updates.</p>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {reports.map((report) => (
+                  <div key={report.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
+                    <p className="font-semibold text-slate-800">{report.title}</p>
+                    <p className="text-sm text-slate-500">{report.date}</p>
+                    <span
+                      className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
+                        report.status === 'Completed'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : report.status === 'In Review'
+                            ? 'bg-amber-50 text-amber-700'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {report.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'analytics' && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-800">Analytics</h2>
+              <div className="space-y-4 rounded-xl border border-slate-100 p-4">
+                <div>
+                  <h3 className="font-bold text-slate-800">Monthly Performance Trends</h3>
+                  <p className="text-xs text-slate-500">Target and actual values by month</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                  {performanceData.map((item) => (
+                    <div key={item.month} className="space-y-2">
+                      <p className="text-center text-xs font-semibold text-slate-500">{item.month}</p>
+                      <div className="flex h-40 items-end justify-center gap-2 rounded-lg bg-slate-50 p-3">
+                        <div
+                          className="w-4 rounded-t-md bg-slate-300"
+                          style={{ height: `${Math.min((item.target / 7000) * 100, 100)}%` }}
+                          title={`Target: ${item.target}`}
+                        />
+                        <div
+                          className="w-4 rounded-t-md bg-blue-500"
+                          style={{ height: `${Math.min((item.actual / 7000) * 100, 100)}%` }}
+                          title={`Actual: ${item.actual}`}
+                        />
+                      </div>
+                      <div className="text-center text-[11px] text-slate-500">
+                        <span className="block">{item.target}</span>
+                        <span className="block font-semibold text-blue-600">{item.actual}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-4 text-xs text-slate-500">
+                  <span className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-sm bg-slate-300" />
+                    Target
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-sm bg-blue-500" />
+                    Actual
+                  </span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {sectorData.map((sector) => (
+                  <div key={sector.name} className="rounded-xl border border-slate-100 p-4">
+                    <p className="text-sm font-semibold text-slate-700">{sector.name}</p>
+                    <p className="text-2xl font-bold text-slate-900">{sector.value}%</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'settings' && (
+            <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">Settings</h2>
+                <p className="mt-1 text-sm text-slate-500">Manage profile information and display preferences.</p>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="space-y-4 rounded-xl border border-slate-100 p-4">
+                  <h3 className="font-bold text-slate-800">User profile</h3>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">Name</span>
+                    <input
+                      type="text"
+                      value={profileName}
+                      onChange={(event) => setProfileName(event.target.value)}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">Email</span>
+                    <input
+                      type="email"
+                      value={profileEmail}
+                      onChange={(event) => setProfileEmail(event.target.value)}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </label>
+                </div>
+
+                <div className="space-y-4 rounded-xl border border-slate-100 p-4">
+                  <h3 className="font-bold text-slate-800">Display preferences</h3>
+                  <label className="flex cursor-pointer items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-700">Compact view</p>
+                      <p className="text-xs text-slate-500">Reduce spacing in dashboard cards.</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={compactView}
+                      onChange={(event) => setCompactView(event.target.checked)}
+                      className="h-4 w-4 accent-blue-600"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
