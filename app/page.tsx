@@ -19,6 +19,10 @@ export default function Page() {
   const [compactView, setCompactView] = useState(false);
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string | null>(null);
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const [refreshRate, setRefreshRate] = useState('15 minutes');
+  const [exportFormat, setExportFormat] = useState('PDF');
+  const [exportRange, setExportRange] = useState('Last 30 days');
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [selectedAnalytics, setSelectedAnalytics] = useState<
     | { type: 'sector'; name: string }
     | { type: 'month'; name: string }
@@ -606,6 +610,93 @@ export default function Page() {
                       className="h-4 w-4 accent-blue-600"
                     />
                   </label>
+                </div>
+
+                <div className="space-y-4 rounded-xl border border-slate-100 p-4">
+                  <h3 className="font-bold text-slate-800">Data refresh</h3>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">Refresh rate</span>
+                    <select
+                      value={refreshRate}
+                      onChange={(event) => {
+                        setRefreshRate(event.target.value);
+                        setSettingsSaved(false);
+                      }}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option>5 minutes</option>
+                      <option>15 minutes</option>
+                      <option>30 minutes</option>
+                      <option>Hourly</option>
+                      <option>Manual</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="space-y-4 rounded-xl border border-slate-100 p-4">
+                  <h3 className="font-bold text-slate-800">Export defaults</h3>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">File format</span>
+                    <select
+                      value={exportFormat}
+                      onChange={(event) => {
+                        setExportFormat(event.target.value);
+                        setSettingsSaved(false);
+                      }}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option>PDF</option>
+                      <option>Excel</option>
+                      <option>CSV</option>
+                      <option>GeoJSON</option>
+                    </select>
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">Default date range</span>
+                    <select
+                      value={exportRange}
+                      onChange={(event) => {
+                        setExportRange(event.target.value);
+                        setSettingsSaved(false);
+                      }}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option>Last 30 days</option>
+                      <option>Last quarter</option>
+                      <option>Year to date</option>
+                      <option>Custom range</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                {settingsSaved && (
+                  <p className="text-sm font-semibold text-emerald-600">Settings saved.</p>
+                )}
+                <div className="ml-auto flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileName('Mark Mbanda');
+                      setProfileEmail('mark.mbanda@example.com');
+                      setCompactView(false);
+                      setRefreshRate('15 minutes');
+                      setExportFormat('PDF');
+                      setExportRange('Last 30 days');
+                      setSettingsSaved(false);
+                    }}
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsSaved(true)}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+                  >
+                    Save settings
+                  </button>
                 </div>
               </div>
             </div>
