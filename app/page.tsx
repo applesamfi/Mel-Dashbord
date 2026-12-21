@@ -18,11 +18,49 @@ export default function Page() {
   const [profileEmail, setProfileEmail] = useState('mark.mbanda@example.com');
   const [compactView, setCompactView] = useState(false);
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string | null>(null);
+  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const [selectedAnalytics, setSelectedAnalytics] = useState<
+    | { type: 'sector'; name: string }
+    | { type: 'month'; name: string }
+    | null
+  >(null);
 
   const reports = [
-    { id: 1, title: 'Q2 Regional Health Indicator Update', date: '2026-06-30', status: 'Completed' },
-    { id: 2, title: 'District North Field Survey Summary', date: '2026-07-12', status: 'In Review' },
-    { id: 3, title: 'Baseline WASH Assessment', date: '2026-07-18', status: 'Draft' },
+    {
+      id: 1,
+      title: 'Q2 Regional Health Indicator Update',
+      date: '2026-06-30',
+      status: 'Completed',
+      linkedIndicators: ['IND-01', 'IND-02', 'IND-04'],
+      history: [
+        { date: '2026-06-20', action: 'Submitted by Mark Mbanda', status: 'Submitted' },
+        { date: '2026-06-24', action: 'Technical review completed', status: 'Reviewed' },
+        { date: '2026-06-30', action: 'Approved for distribution', status: 'Completed' },
+      ],
+    },
+    {
+      id: 2,
+      title: 'District North Field Survey Summary',
+      date: '2026-07-12',
+      status: 'In Review',
+      linkedIndicators: ['IND-03', 'IND-04'],
+      history: [
+        { date: '2026-07-08', action: 'Survey data imported', status: 'Submitted' },
+        { date: '2026-07-10', action: 'Quality review assigned', status: 'In Review' },
+        { date: '2026-07-12', action: 'Awaiting final reviewer approval', status: 'In Review' },
+      ],
+    },
+    {
+      id: 3,
+      title: 'Baseline WASH Assessment',
+      date: '2026-07-18',
+      status: 'Draft',
+      linkedIndicators: ['IND-04'],
+      history: [
+        { date: '2026-07-15', action: 'Draft created', status: 'Draft' },
+        { date: '2026-07-18', action: 'Baseline evidence attachments added', status: 'Draft' },
+      ],
+    },
   ];
 
   const filteredIndicators = indicatorDetails.filter((indicator) => {
@@ -36,6 +74,7 @@ export default function Page() {
   const selectedIndicator = indicatorDetails.find(
     (indicator) => indicator.id === selectedIndicatorId,
   );
+  const selectedReport = reports.find((report) => report.id === selectedReportId);
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans">
@@ -289,7 +328,14 @@ export default function Page() {
               </div>
               <div className="divide-y divide-slate-100">
                 {reports.map((report) => (
-                  <div key={report.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
+                  <button
+                    key={report.id}
+                    type="button"
+                    onClick={() => setSelectedReportId(report.id)}
+                    className={`grid w-full gap-2 rounded-lg px-3 py-4 text-left sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6 ${
+                      selectedReportId === report.id ? 'bg-blue-50' : 'hover:bg-slate-50'
+                    }`}
+                  >
                     <p className="font-semibold text-slate-800">{report.title}</p>
                     <p className="text-sm text-slate-500">{report.date}</p>
                     <span
@@ -303,9 +349,65 @@ export default function Page() {
                     >
                       {report.status}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
+              {selectedReport && (
+                <div className="space-y-5 rounded-xl border border-blue-100 bg-blue-50/50 p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-blue-600">{selectedReport.date}</p>
+                      <h3 className="text-lg font-bold text-slate-800">{selectedReport.title}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedReportId(null)}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
+                    <div>
+                      <h4 className="mb-2 text-sm font-bold text-slate-800">Submission history</h4>
+                      <div className="divide-y divide-slate-100 rounded-lg bg-white px-4">
+                        {selectedReport.history.map((entry) => (
+                          <div key={`${entry.date}-${entry.action}`} className="flex items-start justify-between gap-4 py-3">
+                            <div>
+                              <p className="text-sm font-semibold text-slate-700">{entry.action}</p>
+                              <p className="text-xs text-slate-500">{entry.date}</p>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
+                              {entry.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="rounded-lg bg-white p-4">
+                        <p className="text-xs text-slate-500">Review status</p>
+                        <p className="mt-1 font-bold text-slate-800">{selectedReport.status}</p>
+                      </div>
+                      <div className="rounded-lg bg-white p-4">
+                        <p className="mb-2 text-xs text-slate-500">Linked indicators</p>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedReport.linkedIndicators.map((indicatorId) => (
+                            <span
+                              key={indicatorId}
+                              className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700"
+                            >
+                              {indicatorId}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -319,7 +421,16 @@ export default function Page() {
                 </div>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                   {performanceData.map((item) => (
-                    <div key={item.month} className="space-y-2">
+                    <button
+                      key={item.month}
+                      type="button"
+                      onClick={() => setSelectedAnalytics({ type: 'month', name: item.month })}
+                      className={`space-y-2 rounded-lg p-2 text-left transition-colors ${
+                        selectedAnalytics?.type === 'month' && selectedAnalytics.name === item.month
+                          ? 'bg-blue-50 ring-1 ring-blue-200'
+                          : 'hover:bg-slate-50'
+                      }`}
+                    >
                       <p className="text-center text-xs font-semibold text-slate-500">{item.month}</p>
                       <div className="flex h-40 items-end justify-center gap-2 rounded-lg bg-slate-50 p-3">
                         <div
@@ -337,7 +448,7 @@ export default function Page() {
                         <span className="block">{item.target}</span>
                         <span className="block font-semibold text-blue-600">{item.actual}</span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
                 <div className="flex items-center gap-4 text-xs text-slate-500">
@@ -353,12 +464,101 @@ export default function Page() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {sectorData.map((sector) => (
-                  <div key={sector.name} className="rounded-xl border border-slate-100 p-4">
+                  <button
+                    key={sector.name}
+                    type="button"
+                    onClick={() => setSelectedAnalytics({ type: 'sector', name: sector.name })}
+                    className={`rounded-xl border border-slate-100 p-4 text-left transition-colors ${
+                      selectedAnalytics?.type === 'sector' && selectedAnalytics.name === sector.name
+                        ? 'ring-2 ring-blue-400'
+                        : 'hover:bg-slate-50'
+                    }`}
+                  >
                     <p className="text-sm font-semibold text-slate-700">{sector.name}</p>
                     <p className="text-2xl font-bold text-slate-900">{sector.value}%</p>
-                  </div>
+                  </button>
                 ))}
               </div>
+
+              {selectedAnalytics && (
+                <div className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/50 p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-blue-600">
+                        {selectedAnalytics.type === 'sector' ? 'Sector selection' : 'Monthly selection'}
+                      </p>
+                      <h3 className="text-lg font-bold text-slate-800">{selectedAnalytics.name}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAnalytics(null)}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+
+                  {selectedAnalytics.type === 'sector' ? (() => {
+                    const sector = sectorData.find((item) => item.name === selectedAnalytics.name);
+                    return sector ? (
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Beneficiary distribution</p>
+                          <p className="mt-1 text-2xl font-bold text-slate-800">{sector.value}%</p>
+                        </div>
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Relative allocation</p>
+                          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className="h-full rounded-full"
+                              style={{ width: `${sector.value}%`, backgroundColor: sector.color }}
+                            />
+                          </div>
+                        </div>
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Latest performance trend</p>
+                          <p className="mt-1 text-sm font-bold text-slate-800">
+                            {performanceData.at(-1)?.actual.toLocaleString()} actual
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            of {performanceData.at(-1)?.target.toLocaleString()} target
+                          </p>
+                        </div>
+                      </div>
+                    ) : null;
+                  })() : (() => {
+                    const month = performanceData.find((item) => item.month === selectedAnalytics.name);
+                    if (!month) return null;
+                    const progress = Math.round((month.actual / month.target) * 100);
+                    return (
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Target progress</p>
+                          <p className="mt-1 text-2xl font-bold text-slate-800">{progress}%</p>
+                          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                            <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.min(progress, 100)}%` }} />
+                          </div>
+                        </div>
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Beneficiary distribution</p>
+                          <p className="mt-1 text-sm font-bold text-slate-800">
+                            {sectorData.reduce((total, sector) => total + sector.value, 0)}% sector coverage
+                          </p>
+                        </div>
+                        <div className="rounded-lg bg-white p-4">
+                          <p className="text-xs text-slate-500">Performance trend</p>
+                          <p className="mt-1 text-sm font-bold text-slate-800">
+                            {month.actual.toLocaleString()} vs {month.target.toLocaleString()}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {month.actual >= month.target ? 'Above target' : 'Below target'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </div>
           )}
 
