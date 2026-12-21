@@ -35,6 +35,7 @@ export const summaryMetrics: BeneficiaryMetric[] = [
   { title: 'Active Indicators', value: '142', change: '+4.1%', isPositive: true, color: 'bg-indigo-500' },
   { title: 'Reports Submitted', value: '1,284', change: '-2.5%', isPositive: false, color: 'bg-emerald-500' },
   { title: 'Milestones Reached', value: '88%', change: '+8.0%', isPositive: true, color: 'bg-amber-500' },
+  { title: 'Women-Led Households', value: '7,350', change: '+6.7%', isPositive: true, color: 'bg-rose-500' },
 ];
 
 export const performanceData: PerformanceRecord[] = [
@@ -51,6 +52,7 @@ export const sectorData: SectorAllocation[] = [
   { name: 'Education', value: 25, color: '#6366f1' },
   { name: 'Livelihoods', value: 20, color: '#10b981' },
   { name: 'WASH', value: 20, color: '#f59e0b' },
+  { name: 'Climate & Forestry', value: 10, color: '#8b5cf6' },
 ];
 
 export const recentActivities: MelActivity[] = [
@@ -64,4 +66,5 @@ export const indicatorDetails = [
   { id: 'IND-02', name: 'Household Dietary Diversity Score (HDDS)', baseline: '4.2', target: '6.5', current: '5.8', status: 'On Track' },
   { id: 'IND-03', name: 'Active Soil Conservation Plots', baseline: '320', target: '1,200', current: '980', status: 'Needs Attention' },
   { id: 'IND-04', name: 'Community Water Point Functionality Rate', baseline: '70%', target: '95%', current: '91%', status: 'On Track' },
+  { id: 'IND-05', name: 'Women-Led Household Participation Rate', baseline: '24%', target: '40%', current: '34%', status: 'On Track' },
 ];
