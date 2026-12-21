@@ -62,9 +62,9 @@ export const recentActivities: MelActivity[] = [
 ];
 
 export const indicatorDetails = [
-  { id: 'IND-01', name: 'Smallholder Farmer Agroforestry Adoption', baseline: '15%', target: '60%', current: '48%', status: 'On Track' },
-  { id: 'IND-02', name: 'Household Dietary Diversity Score (HDDS)', baseline: '4.2', target: '6.5', current: '5.8', status: 'On Track' },
-  { id: 'IND-03', name: 'Active Soil Conservation Plots', baseline: '320', target: '1,200', current: '980', status: 'Needs Attention' },
-  { id: 'IND-04', name: 'Community Water Point Functionality Rate', baseline: '70%', target: '95%', current: '91%', status: 'On Track' },
-  { id: 'IND-05', name: 'Women-Led Household Participation Rate', baseline: '24%', target: '40%', current: '34%', status: 'On Track' },
+  { id: 'IND-01', name: 'Smallholder Farmer Agroforestry Adoption', baseline: '15%', target: '60%', current: '48%', status: 'On Track', history: [{ period: 'Baseline', value: '15%' }, { period: 'Midline', value: '34%' }, { period: 'Current', value: '48%' }, { period: 'Target', value: '60%' }] },
+  { id: 'IND-02', name: 'Household Dietary Diversity Score (HDDS)', baseline: '4.2', target: '6.5', current: '5.8', status: 'On Track', history: [{ period: 'Baseline', value: '4.2' }, { period: 'Midline', value: '5.1' }, { period: 'Current', value: '5.8' }, { period: 'Target', value: '6.5' }] },
+  { id: 'IND-03', name: 'Active Soil Conservation Plots', baseline: '320', target: '1,200', current: '980', status: 'Needs Attention', history: [{ period: 'Baseline', value: '320' }, { period: 'Midline', value: '620' }, { period: 'Current', value: '980' }, { period: 'Target', value: '1,200' }] },
+  { id: 'IND-04', name: 'Community Water Point Functionality Rate', baseline: '70%', target: '95%', current: '91%', status: 'On Track', history: [{ period: 'Baseline', value: '70%' }, { period: 'Midline', value: '82%' }, { period: 'Current', value: '91%' }, { period: 'Target', value: '95%' }] },
+  { id: 'IND-05', name: 'Women-Led Household Participation Rate', baseline: '24%', target: '40%', current: '34%', status: 'On Track', history: [{ period: 'Baseline', value: '24%' }, { period: 'Midline', value: '29%' }, { period: 'Current', value: '34%' }, { period: 'Target', value: '40%' }] },
 ];

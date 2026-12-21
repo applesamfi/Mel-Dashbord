@@ -17,6 +17,7 @@ export default function Page() {
   const [profileName, setProfileName] = useState('Mark Mbanda');
   const [profileEmail, setProfileEmail] = useState('mark.mbanda@example.com');
   const [compactView, setCompactView] = useState(false);
+  const [selectedIndicatorId, setSelectedIndicatorId] = useState<string | null>(null);
 
   const reports = [
     { id: 1, title: 'Q2 Regional Health Indicator Update', date: '2026-06-30', status: 'Completed' },
@@ -31,6 +32,10 @@ export default function Page() {
     const matchesStatus = statusFilter === 'All' || indicator.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const selectedIndicator = indicatorDetails.find(
+    (indicator) => indicator.id === selectedIndicatorId,
+  );
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans">
@@ -210,12 +215,21 @@ export default function Page() {
               </div>
               <div className="divide-y divide-slate-100">
                 {filteredIndicators.map((indicator) => (
-                  <div key={indicator.id} className="grid gap-2 py-4 sm:grid-cols-5 sm:items-center">
+                  <button
+                    key={indicator.id}
+                    type="button"
+                    onClick={() => setSelectedIndicatorId(indicator.id)}
+                    className={`grid w-full gap-2 rounded-lg px-2 py-4 text-left sm:grid-cols-5 sm:items-center ${
+                      selectedIndicatorId === indicator.id
+                        ? 'bg-blue-50'
+                        : 'hover:bg-slate-50'
+                    }`}
+                  >
                     <p className="text-xs font-semibold text-slate-500">{indicator.id}</p>
                     <p className="font-semibold text-slate-800 sm:col-span-2">{indicator.name}</p>
                     <p className="text-sm text-slate-600">Current: {indicator.current}</p>
                     <p className="text-sm font-semibold text-slate-700">{indicator.status}</p>
-                  </div>
+                  </button>
                 ))}
                 {filteredIndicators.length === 0 && (
                   <p className="py-8 text-center text-sm text-slate-500">
@@ -223,6 +237,47 @@ export default function Page() {
                   </p>
                 )}
               </div>
+              {selectedIndicator && (
+                <div className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/50 p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-blue-600">{selectedIndicator.id}</p>
+                      <h3 className="text-lg font-bold text-slate-800">{selectedIndicator.name}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndicatorId(null)}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {[
+                      ['Baseline', selectedIndicator.baseline],
+                      ['Target', selectedIndicator.target],
+                      ['Current', selectedIndicator.current],
+                      ['Status', selectedIndicator.status],
+                    ].map(([label, value]) => (
+                      <div key={label} className="rounded-lg border border-slate-100 bg-white p-3">
+                        <p className="text-xs text-slate-500">{label}</p>
+                        <p className="mt-1 font-bold text-slate-800">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    <h4 className="mb-2 text-sm font-bold text-slate-800">Target history</h4>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {selectedIndicator.history.map((entry) => (
+                        <div key={entry.period} className="rounded-lg bg-white p-3 text-center">
+                          <p className="text-xs text-slate-500">{entry.period}</p>
+                          <p className="mt-1 text-sm font-bold text-slate-800">{entry.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
